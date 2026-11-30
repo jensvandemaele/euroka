@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* De kleuren en lettertypes van de app, in de stijl van Finestar:
+   donker, hoog contrast, één warme amberkleur en grote koppen in Anton. */
+@theme {
+  --color-nacht: #0e0e0e;
+  --color-kaart: #1b1b1b;
+  --color-rand: #3a3a3a;
+  --color-papier: #f7f1e3;
+  --color-zacht: #cfc8b8;
+  --color-amber: #f5a524;
+  --color-fout: #ff8a80;
+  --color-goed: #7be0a6;
+  --color-vast: #f5a524;
+  --color-noodzaak: #6cb4ff;
+  --color-vrij: #ff8fc7;
+  --color-over: #5ee0b0;
+  --font-kop: "Anton", "Arial Narrow", sans-serif;
+  --font-tekst: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+}
+
+/* Twee weergaven.
+   Standaard: voor alle leeftijden, tekst van 16 px en meer cijfers op het scherm.
+   Eenvoudig (de knop "Versimpelen"): grote tekst en alleen het belangrijkste. */
+html { font-size: 16px; }
+html.eenvoudig { font-size: 18px; }
+html.eenvoudig.tekst-groot { font-size: 20px; }
+html.eenvoudig.tekst-extra { font-size: 24px; }
+
+/* Wat alleen in één van de twee weergaven te zien is. */
+html.eenvoudig .alleen-standaard { display: none; }
+html:not(.eenvoudig) .alleen-eenvoudig { display: none; }
+
+body {
+  background: var(--color-nacht);
+  color: var(--color-papier);
+  font-family: var(--font-tekst);
+  line-height: 1.6;
+}
+
+@layer components {
+  .kop { @apply font-kop text-4xl leading-tight tracking-wide text-papier sm:text-5xl; }
+  .kop-klein { @apply font-kop text-2xl tracking-wide text-papier; }
+  .kaart { @apply rounded-2xl border border-rand bg-kaart p-5 sm:p-6; }
+  .label { @apply mb-1 block font-bold text-papier; }
+  .veld { @apply block min-h-12 w-full rounded-xl border-2 border-rand bg-nacht px-4 py-2 text-papier; }
+  .knop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-amber px-5 py-2 font-bold text-nacht transition duration-200 hover:brightness-110; }
+  .knop-tweede { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-papier px-5 py-2 font-bold text-papier transition duration-200 hover:bg-papier hover:text-nacht; }
+  .knop-gevaar { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-fout px-5 py-2 font-bold text-fout transition duration-200 hover:bg-fout hover:text-nacht; }
+  .navknop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-rand px-3 py-2 text-center font-bold text-papier transition duration-200 hover:border-amber; }
+  .navknop-actief { @apply border-amber bg-amber text-nacht; }
+  .foutregel { @apply mt-2 font-bold text-fout; }
+  .rij { @apply flex flex-col gap-3 rounded-xl border border-rand p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between; }
+  .rij > div:first-child { @apply min-w-40; }
+  .verschijn { animation: verschijn 300ms ease-out; }
+  .balk { @apply h-3 rounded-full bg-rand; }
+  .balk-vulling { @apply h-3 rounded-full; }
+}
+
+/* Een zichtbare rand voor wie met het toetsenbord werkt. */
+:focus-visible { outline: 3px solid var(--color-amber); outline-offset: 3px; }
+
+@keyframes verschijn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Geen beweging voor wie dat zo instelde. */
+@media (prefers-reduced-motion: reduce) {
+  .verschijn { animation: none; }
+  .knop, .knop-tweede, .knop-gevaar, .navknop { transition: none; }
+}

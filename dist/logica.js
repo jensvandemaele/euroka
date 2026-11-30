@@ -1,0 +1,289 @@
+"use strict";
+// logica.ts
+// Berekeningen, validatie en de businessregels. Dit bestand raakt de pagina (DOM) niet aan:
+// elke functie krijgt gegevens binnen en geeft een antwoord terug.
+const MAANDNAMEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
+    "augustus", "september", "oktober", "november", "december"];
+// ---------- Kleine hulpfuncties ----------
+// Rondt een bedrag af op twee cijfers na de komma.
+function rondAf(bedrag) {
+    return Math.round(bedrag * 100) / 100;
+}
+// Maakt van 1234.5 de tekst "€ 1.234,50", zoals we in België schrijven.
+function formatteerBedrag(bedrag) {
+    const teken = bedrag < 0 ? "-" : "";
+    const delen = rondAf(bedrag < 0 ? -bedrag : bedrag).toFixed(2).split(".");
+    const cijfers = delen[0];
+    let metPunten = "";
+    for (let i = 0; i < cijfers.length; i++) {
+        const nogTeGaan = cijfers.length - i;
+        if (i > 0 && nogTeGaan % 3 === 0) {
+            metPunten += ".";
+        }
+        metPunten += cijfers[i];
+    }
+    return `€ ${teken}${metPunten},${delen[1]}`;
+}
+// Maakt van "2026-11-27" de tekst "27 november 2026".
+function formatteerDatum(datum) {
+    const delen = datum.split("-");
+    if (delen.length !== 3) {
+        return datum;
+    }
+    return `${Number(delen[2])} ${MAANDNAMEN[Number(delen[1]) - 1]} ${delen[0]}`;
+}
+// Maakt van "2026-11" de tekst "november 2026".
+function formatteerMaand(maand) {
+    const delen = maand.split("-");
+    if (delen.length !== 2) {
+        return maand;
+    }
+    return `${MAANDNAMEN[Number(delen[1]) - 1]} ${delen[0]}`;
+}
+// Zet een getal om naar twee tekens: 3 wordt "03".
+function tweeCijfers(getal) {
+    return getal < 10 ? `0${getal}` : String(getal);
+}
+// Geeft de datum van vandaag als "2026-11-30".
+function vandaag() {
+    const nu = new Date();
+    return `${nu.getFullYear()}-${tweeCijfers(nu.getMonth() + 1)}-${tweeCijfers(nu.getDate())}`;
+}
+// Geeft de maand van een datum: "2026-11-27" wordt "2026-11".
+function maandVan(datum) {
+    return datum.slice(0, 7);
+}
+// Geeft het volgende vrije nummer voor een nieuwe rij (zoals IDENTITY in de database).
+function volgendId(ids) {
+    let hoogste = 0;
+    for (const id of ids) {
+        if (id > hoogste) {
+            hoogste = id;
+        }
+    }
+    return hoogste + 1;
+}
+// Maakt een koppelcode voor een nieuwe rekening, bijvoorbeeld "REK-1548".
+function maakKoppelcode(rekeningId) {
+    return `REK-${1000 + rekeningId * 137}`;
+}
+// ---------- Validatie ----------
+// Leest een bedrag dat de gebruiker intikte. Een komma mag: "12,50" wordt 12.5.
+function leesBedrag(tekst) {
+    const schoon = tekst.trim().replace(",", ".");
+    if (schoon === "") {
+        return { ok: false, fout: "Vul een bedrag in, bijvoorbeeld 12,50." };
+    }
+    const getal = Number(schoon);
+    if (Number.isNaN(getal)) {
+        return { ok: false, fout: "Het bedrag mag alleen cijfers en een komma bevatten, bijvoorbeeld 12,50." };
+    }
+    if (getal <= 0) {
+        return { ok: false, fout: "Het bedrag moet groter zijn dan 0." };
+    }
+    const delen = schoon.split(".");
+    if (delen.length === 2 && delen[1].length > 2) {
+        return { ok: false, fout: "Een bedrag heeft hoogstens twee cijfers na de komma." };
+    }
+    return { ok: true, waarde: getal };
+}
+// Een tekstveld mag niet leeg zijn. foutTekst zegt wat de gebruiker moet invullen.
+function controleerTekst(tekst, foutTekst) {
+    if (tekst.trim() === "") {
+        return { ok: false, fout: foutTekst };
+    }
+    return { ok: true };
+}
+// Een datum moet ingevuld zijn en mag niet in de toekomst liggen.
+function controleerDatum(datum, datumVandaag) {
+    if (datum === "") {
+        return { ok: false, fout: "Kies een datum." };
+    }
+    if (datum > datumVandaag) {
+        return { ok: false, fout: "De datum mag niet in de toekomst liggen." };
+    }
+    return { ok: true };
+}
+// Een e-mailadres heeft een @, met tekst ervoor en erna, en is nog niet in gebruik.
+function controleerEmail(email, gebruikers) {
+    const schoon = email.trim().toLowerCase();
+    const delen = schoon.split("@");
+    if (delen.length !== 2 || delen[0] === "" || !delen[1].includes(".")) {
+        return { ok: false, fout: "Vul een e-mailadres in, bijvoorbeeld naam@voorbeeld.be." };
+    }
+    if (gebruikers.some((g) => g.email.toLowerCase() === schoon)) {
+        return { ok: false, fout: "Met dit e-mailadres bestaat al een account. Meld u aan." };
+    }
+    return { ok: true };
+}
+// ---------- Businessregel 1: de jaarlijkse kost ----------
+// Een jaarlijkse kost telt elke maand voor een twaalfde mee.
+function bedragPerMaand(kost) {
+    if (kost.frequentie === "jaarlijks") {
+        return rondAf(kost.bedrag / 12);
+    }
+    return kost.bedrag;
+}
+// ---------- Businessregel 3: nog te besteden (het cirkeldiagram) ----------
+// Berekent voor één rekening en één maand de vier delen van het cirkeldiagram.
+// Dit is dezelfde berekening als query 8 in database/03_queries.sql.
+function berekenMaand(gegevens, rekeningId, maand) {
+    const inkomsten = gegevens.inkomsten
+        .filter((i) => i.rekeningId === rekeningId && maandVan(i.datum) === maand)
+        .reduce((som, i) => som + i.bedrag, 0);
+    // Het vaste deel is de som van de niet-afgeronde twaalfden, zoals in SQL.
+    const vast = gegevens.vasteKosten
+        .filter((k) => k.rekeningId === rekeningId && k.actief)
+        .reduce((som, k) => som + (k.frequentie === "jaarlijks" ? k.bedrag / 12 : k.bedrag), 0);
+    let noodzaak = 0;
+    let vrijeTijd = 0;
+    for (const uitgave of gegevens.uitgaven) {
+        if (uitgave.rekeningId !== rekeningId || maandVan(uitgave.datum) !== maand) {
+            continue;
+        }
+        const categorie = gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
+        if (categorie !== undefined && categorie.soort === "noodzaak") {
+            noodzaak += uitgave.bedrag;
+        }
+        else {
+            vrijeTijd += uitgave.bedrag;
+        }
+    }
+    return {
+        inkomsten: rondAf(inkomsten),
+        vast: rondAf(vast),
+        noodzaak: rondAf(noodzaak),
+        vrijeTijd: rondAf(vrijeTijd),
+        nogTeBesteden: rondAf(inkomsten - vast - noodzaak - vrijeTijd),
+    };
+}
+// Telt de uitgaven van één maand op per categorie, de grootste eerst.
+// Dit is dezelfde berekening als query 6 in database/03_queries.sql.
+function totaalPerCategorie(gegevens, rekeningId, maand) {
+    const totalen = new Map();
+    for (const uitgave of gegevens.uitgaven) {
+        if (uitgave.rekeningId === rekeningId && maandVan(uitgave.datum) === maand) {
+            totalen.set(uitgave.categorieId, (totalen.get(uitgave.categorieId) ?? 0) + uitgave.bedrag);
+        }
+    }
+    const lijst = [];
+    for (const [categorieId, totaal] of totalen) {
+        const categorie = gegevens.categorieen.find((c) => c.id === categorieId);
+        if (categorie !== undefined) {
+            lijst.push({ naam: categorie.naam, soort: categorie.soort, totaal: rondAf(totaal) });
+        }
+    }
+    return lijst.sort((a, b) => b.totaal - a.totaal);
+}
+// ---------- Businessregel 2: de "klopt dit?"-controle ----------
+// Is deze uitgave groter dan het alarmbedrag van de gebruiker?
+function isGrootBedrag(bedrag, gebruiker) {
+    return bedrag > gebruiker.alarmBedrag;
+}
+// ---------- Businessregel 4: de zichtrekening en een maand afsluiten ----------
+// Het saldo: het beginsaldo plus het overschot van elke afgesloten maand (query 9).
+function berekenSaldo(gegevens, rekeningId) {
+    const rekening = gegevens.rekeningen.find((r) => r.id === rekeningId);
+    const begin = rekening === undefined ? 0 : rekening.beginsaldo;
+    const overschotten = gegevens.maandsaldi
+        .filter((m) => m.rekeningId === rekeningId)
+        .reduce((som, m) => som + m.overschot, 0);
+    return rondAf(begin + overschotten);
+}
+// Is deze maand al afgesloten voor deze rekening?
+function isAfgesloten(gegevens, rekeningId, maand) {
+    return gegevens.maandsaldi.some((m) => m.rekeningId === rekeningId && `${m.jaar}-${tweeCijfers(m.maand)}` === maand);
+}
+// Een maand afsluiten kan maar één keer, en alleen als de maand voorbij is.
+function magAfsluiten(gegevens, rekeningId, maand, datumVandaag) {
+    if (maand >= maandVan(datumVandaag)) {
+        return { ok: false, fout: "U kan een maand pas afsluiten als ze voorbij is." };
+    }
+    if (isAfgesloten(gegevens, rekeningId, maand)) {
+        return { ok: false, fout: "Deze maand is al afgesloten." };
+    }
+    return { ok: true };
+}
+// Geeft de maanden met inkomsten of uitgaven voor een rekening, de nieuwste eerst.
+function maandenMetGegevens(gegevens, rekeningId, datumVandaag) {
+    const maanden = new Set();
+    maanden.add(maandVan(datumVandaag));
+    for (const inkomst of gegevens.inkomsten) {
+        if (inkomst.rekeningId === rekeningId) {
+            maanden.add(maandVan(inkomst.datum));
+        }
+    }
+    for (const uitgave of gegevens.uitgaven) {
+        if (uitgave.rekeningId === rekeningId) {
+            maanden.add(maandVan(uitgave.datum));
+        }
+    }
+    const lijst = [];
+    for (const maand of maanden) {
+        lijst.push(maand);
+    }
+    return lijst.sort((a, b) => (a < b ? 1 : -1));
+}
+// ---------- Businessregel 5: toegang tot rekeningen ----------
+// Geeft de rekeningen waartoe een gebruiker toegang heeft.
+function rekeningenVan(gegevens, gebruikerId) {
+    const nummers = gegevens.toegangen
+        .filter((t) => t.gebruikerId === gebruikerId)
+        .map((t) => t.rekeningId);
+    return gegevens.rekeningen.filter((r) => nummers.includes(r.id));
+}
+// Heeft deze gebruiker toegang tot deze rekening?
+function heeftToegang(gegevens, gebruikerId, rekeningId) {
+    return gegevens.toegangen.some((t) => t.gebruikerId === gebruikerId && t.rekeningId === rekeningId);
+}
+// Verbinden met een rekening kan alleen met een bestaande koppelcode, en niet twee keer.
+// Geeft het nummer van de rekening terug als het mag.
+function zoekRekeningMetCode(gegevens, gebruikerId, code) {
+    const schoon = code.trim().toUpperCase();
+    if (schoon === "") {
+        return { ok: false, fout: "Vul de koppelcode in die u van uw partner kreeg." };
+    }
+    const rekening = gegevens.rekeningen.find((r) => r.koppelcode === schoon);
+    if (rekening === undefined) {
+        return { ok: false, fout: "Deze koppelcode bestaat niet. Kijk de code na en probeer opnieuw." };
+    }
+    if (heeftToegang(gegevens, gebruikerId, rekening.id)) {
+        return { ok: false, fout: "U bent al verbonden met deze rekening." };
+    }
+    return { ok: true, waarde: rekening.id };
+}
+// Verdeelt het maandoverzicht in delen voor het cirkeldiagram.
+// Bij een tekort is er geen deel "nog te besteden": de drie uitgaven vullen dan de cirkel.
+function maakDiagramDelen(overzicht) {
+    const delen = [
+        { naam: "Vast te betalen", bedrag: overzicht.vast, kleur: "#f5a524", procent: 0 },
+        { naam: "Uitgegeven aan noodzaken", bedrag: overzicht.noodzaak, kleur: "#6cb4ff", procent: 0 },
+        { naam: "Uitgegeven aan vrije tijd", bedrag: overzicht.vrijeTijd, kleur: "#ff8fc7", procent: 0 },
+    ];
+    if (overzicht.nogTeBesteden > 0) {
+        delen.push({ naam: "Nog te besteden", bedrag: overzicht.nogTeBesteden, kleur: "#5ee0b0", procent: 0 });
+    }
+    const totaal = delen.reduce((som, deel) => som + deel.bedrag, 0);
+    if (totaal === 0) {
+        return delen;
+    }
+    return delen.map((deel) => ({ ...deel, procent: rondAf((deel.bedrag / totaal) * 100) }));
+}
+// Bouwt de CSS voor het cirkeldiagram, bijvoorbeeld
+// "conic-gradient(#f5a524 0% 52%, #6cb4ff 52% 67%, ...)".
+function maakCirkelCss(delen) {
+    const stukken = [];
+    let start = 0;
+    for (const deel of delen) {
+        if (deel.procent <= 0) {
+            continue;
+        }
+        const einde = rondAf(start + deel.procent);
+        stukken.push(`${deel.kleur} ${start}% ${einde}%`);
+        start = einde;
+    }
+    if (stukken.length === 0) {
+        return "#3a3a3a";
+    }
+    return `conic-gradient(${stukken.join(", ")})`;
+}
