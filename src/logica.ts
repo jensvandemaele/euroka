@@ -7,9 +7,15 @@ const MAANDNAMEN = ["januari", "februari", "maart", "april", "mei", "juni", "jul
 
 // ---------- Kleine hulpfuncties ----------
 
+// Rondt een getal af op een geheel getal. Math.floor (les 1.9) kapt af naar beneden;
+// met een half erbij wordt dat gewoon afronden.
+function rondGeheel(getal: number): number {
+  return Math.floor(getal + 0.5);
+}
+
 // Rondt een bedrag af op twee cijfers na de komma.
 function rondAf(bedrag: number): number {
-  return Math.round(bedrag * 100) / 100;
+  return rondGeheel(bedrag * 100) / 100;
 }
 
 // Maakt van 1234.5 de tekst "€ 1.234,50", zoals we in België schrijven.
@@ -82,41 +88,41 @@ function maakKoppelcode(rekeningId: number): string {
 
 // Leest een bedrag dat de gebruiker intikte. Een komma mag: "12,50" wordt 12.5.
 function leesBedrag(tekst: string): GetalResultaat {
-  const schoon = tekst.trim().replace(",", ".");
+  const schoon = tekst.trim().replaceAll(",", ".");
   if (schoon === "") {
-    return { ok: false, fout: "Vul een bedrag in, bijvoorbeeld 12,50." };
+    return { soort: "fout", reden: "Vul een bedrag in, bijvoorbeeld 12,50." };
   }
   const getal = Number(schoon);
   if (Number.isNaN(getal)) {
-    return { ok: false, fout: "Het bedrag mag alleen cijfers en een komma bevatten, bijvoorbeeld 12,50." };
+    return { soort: "fout", reden: "Het bedrag mag alleen cijfers en een komma bevatten, bijvoorbeeld 12,50." };
   }
   if (getal <= 0) {
-    return { ok: false, fout: "Het bedrag moet groter zijn dan 0." };
+    return { soort: "fout", reden: "Het bedrag moet groter zijn dan 0." };
   }
   const delen = schoon.split(".");
   if (delen.length === 2 && delen[1].length > 2) {
-    return { ok: false, fout: "Een bedrag heeft hoogstens twee cijfers na de komma." };
+    return { soort: "fout", reden: "Een bedrag heeft hoogstens twee cijfers na de komma." };
   }
-  return { ok: true, waarde: getal };
+  return { soort: "ok", waarde: getal };
 }
 
 // Een tekstveld mag niet leeg zijn. foutTekst zegt wat de gebruiker moet invullen.
 function controleerTekst(tekst: string, foutTekst: string): Controle {
   if (tekst.trim() === "") {
-    return { ok: false, fout: foutTekst };
+    return { soort: "fout", reden: foutTekst };
   }
-  return { ok: true };
+  return { soort: "ok" };
 }
 
 // Een datum moet ingevuld zijn en mag niet in de toekomst liggen.
 function controleerDatum(datum: string, datumVandaag: string): Controle {
   if (datum === "") {
-    return { ok: false, fout: "Kies een datum." };
+    return { soort: "fout", reden: "Kies een datum." };
   }
   if (datum > datumVandaag) {
-    return { ok: false, fout: "De datum mag niet in de toekomst liggen." };
+    return { soort: "fout", reden: "De datum mag niet in de toekomst liggen." };
   }
-  return { ok: true };
+  return { soort: "ok" };
 }
 
 // Een e-mailadres heeft een @, met tekst ervoor en erna, en is nog niet in gebruik.
@@ -124,12 +130,12 @@ function controleerEmail(email: string, gebruikers: Gebruiker[]): Controle {
   const schoon = email.trim().toLowerCase();
   const delen = schoon.split("@");
   if (delen.length !== 2 || delen[0] === "" || !delen[1].includes(".")) {
-    return { ok: false, fout: "Vul een e-mailadres in, bijvoorbeeld naam@voorbeeld.be." };
+    return { soort: "fout", reden: "Vul een e-mailadres in, bijvoorbeeld naam@voorbeeld.be." };
   }
   if (gebruikers.some((g) => g.email.toLowerCase() === schoon)) {
-    return { ok: false, fout: "Met dit e-mailadres bestaat al een account. Meld u aan." };
+    return { soort: "fout", reden: "Met dit e-mailadres bestaat al een account. Meld u aan." };
   }
-  return { ok: true };
+  return { soort: "ok" };
 }
 
 // ---------- Businessregel 1: de jaarlijkse kost ----------
@@ -159,14 +165,13 @@ function berekenMaand(gegevens: Gegevens, rekeningId: number, maand: string): Ma
   let noodzaak = 0;
   let vrijeTijd = 0;
   for (const uitgave of gegevens.uitgaven) {
-    if (uitgave.rekeningId !== rekeningId || maandVan(uitgave.datum) !== maand) {
-      continue;
-    }
-    const categorie = gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
-    if (categorie !== undefined && categorie.soort === "noodzaak") {
-      noodzaak += uitgave.bedrag;
-    } else {
-      vrijeTijd += uitgave.bedrag;
+    if (uitgave.rekeningId === rekeningId && maandVan(uitgave.datum) === maand) {
+      const categorie = gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
+      if (categorie !== undefined && categorie.soort === "noodzaak") {
+        noodzaak += uitgave.bedrag;
+      } else {
+        vrijeTijd += uitgave.bedrag;
+      }
     }
   }
 
@@ -226,12 +231,12 @@ function isAfgesloten(gegevens: Gegevens, rekeningId: number, maand: string): bo
 // Een maand afsluiten kan maar één keer, en alleen als de maand voorbij is.
 function magAfsluiten(gegevens: Gegevens, rekeningId: number, maand: string, datumVandaag: string): Controle {
   if (maand >= maandVan(datumVandaag)) {
-    return { ok: false, fout: "U kan een maand pas afsluiten als ze voorbij is." };
+    return { soort: "fout", reden: "U kan een maand pas afsluiten als ze voorbij is." };
   }
   if (isAfgesloten(gegevens, rekeningId, maand)) {
-    return { ok: false, fout: "Deze maand is al afgesloten." };
+    return { soort: "fout", reden: "Deze maand is al afgesloten." };
   }
-  return { ok: true };
+  return { soort: "ok" };
 }
 
 // Geeft de maanden met inkomsten of uitgaven voor een rekening, de nieuwste eerst.
@@ -252,7 +257,8 @@ function maandenMetGegevens(gegevens: Gegevens, rekeningId: number, datumVandaag
   for (const maand of maanden) {
     lijst.push(maand);
   }
-  return lijst.sort((a, b) => (a < b ? 1 : -1));
+  // localeCompare (les 4.8) vergelijkt twee teksten; b voor a geeft de nieuwste maand eerst.
+  return lijst.sort((a, b) => b.localeCompare(a));
 }
 
 // ---------- Businessregel 5: toegang tot rekeningen ----------
@@ -275,16 +281,16 @@ function heeftToegang(gegevens: Gegevens, gebruikerId: number, rekeningId: numbe
 function zoekRekeningMetCode(gegevens: Gegevens, gebruikerId: number, code: string): GetalResultaat {
   const schoon = code.trim().toUpperCase();
   if (schoon === "") {
-    return { ok: false, fout: "Vul de koppelcode in die u van uw partner kreeg." };
+    return { soort: "fout", reden: "Vul de koppelcode in die u van uw partner kreeg." };
   }
   const rekening = gegevens.rekeningen.find((r) => r.koppelcode === schoon);
   if (rekening === undefined) {
-    return { ok: false, fout: "Deze koppelcode bestaat niet. Kijk de code na en probeer opnieuw." };
+    return { soort: "fout", reden: "Deze koppelcode bestaat niet. Kijk de code na en probeer opnieuw." };
   }
   if (heeftToegang(gegevens, gebruikerId, rekening.id)) {
-    return { ok: false, fout: "U bent al verbonden met deze rekening." };
+    return { soort: "fout", reden: "U bent al verbonden met deze rekening." };
   }
-  return { ok: true, waarde: rekening.id };
+  return { soort: "ok", waarde: rekening.id };
 }
 
 // ---------- Het cirkeldiagram ----------
@@ -321,12 +327,11 @@ function maakCirkelCss(delen: DiagramDeel[]): string {
   const stukken: string[] = [];
   let start = 0;
   for (const deel of delen) {
-    if (deel.procent <= 0) {
-      continue;
+    if (deel.procent > 0) {
+      const einde = rondAf(start + deel.procent);
+      stukken.push(`${deel.kleur} ${start}% ${einde}%`);
+      start = einde;
     }
-    const einde = rondAf(start + deel.procent);
-    stukken.push(`${deel.kleur} ${start}% ${einde}%`);
-    start = einde;
   }
   if (stukken.length === 0) {
     return "#3a3a3a";

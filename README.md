@@ -82,6 +82,37 @@ Het ERD staat in `database/erd.mmd` (Mermaid).
 
 Nu werkt de frontend met een kopie van de testgegevens in `localStorage`. Later kan een backend (bijvoorbeeld Express met Prisma) de functies `laadGegevens` en `bewaarGegevens` in `data.ts` vervangen door aanvragen naar een API. De rest van de frontend hoeft daarvoor niet te veranderen, omdat de types dezelfde vorm hebben als de tabellen.
 
+## Controle tegen de leerstof
+
+De code is nagekeken tegen de lessen van Groenhuis Academy zelf: alle 112 lessen van TypeScript hoofdstuk 1 tot 10 en alle 99 lessen van SQL hoofdstuk 1 tot 9. Voor elke constructie in de code is opgezocht in welke les ze voor het eerst voorkomt. De oefeningen bij de lessen zijn niet doorzocht.
+
+Bij die controle zijn zeven dingen herschreven, omdat ze niet in de lessen stonden:
+
+| Stond er | Staat er nu | Les |
+|---|---|---|
+| `continue` in een lus | een `if` rond de inhoud van de lus | 1.7 |
+| `Math.round` | `Math.floor(getal + 0.5)` in de functie `rondGeheel` | 1.9 |
+| `.replace(",", ".")` | `.replaceAll(",", ".")` | 4.9 |
+| `lijstA.concat(lijstB)` | `[...lijstA, ...lijstB]` | 3.7 |
+| sorteren met `a < b ? 1 : -1` | `b.localeCompare(a)` voor tekst, `b - a` voor getallen | 4.8 |
+| `{ ok: true }` en `{ ok: false, fout }` | het Result-type uit de cursus: `{ soort: "ok" }` en `{ soort: "fout", reden }` | 9.8 |
+| een hulpfunctie met `Record<string, unknown>` | per eigenschap `"naam" in x && typeof x.naam === "string"` | 10.4 |
+
+In SQL is één query herschreven: het afsluiten van een maand (query 15) gebruikte `WITH` vóór een `INSERT`. Dat staat niet in de lessen. De query gebruikt nu `INSERT … SELECT` (les 5.2) met subquery's in de `SELECT` (les 7.10).
+
+### Wat buiten de lessen valt en toch nodig is
+
+De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in geen enkele les van hoofdstuk 1 tot 10, en een frontend kan niet zonder:
+
+| Onderdeel | Waarvoor | Waar |
+|---|---|---|
+| De DOM: `document.getElementById`, `createElement`, `append`, `replaceChildren`, `textContent`, `classList`, `setAttribute`, `removeAttribute`, `style`, `addEventListener`, `preventDefault`, `value`, `focus` | de pagina lezen, tekenen en op klikken reageren | alleen in `src/ui.ts` |
+| `localStorage.getItem`, `setItem`, `removeItem` | gegevens bewaren zonder backend | alleen in `src/data.ts` |
+| `Number(tekst)` en `Number.isNaN` | van wat de gebruiker intikt een getal maken | `leesBedrag` in `src/logica.ts`, en bij het lezen van keuzelijsten |
+| `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
+
+Er is geen `import`, `export`, `async`, `await`, `Promise`, `fetch`, `setTimeout`, eigen generic, `enum`, `any` of bibliotheek gebruikt.
+
 ## Businessregels
 
 1. **Jaarlijkse kost.** Een vaste kost die één keer per jaar betaald wordt, telt elke maand voor een twaalfde mee (`bedragPerMaand`, query 7).
@@ -146,7 +177,7 @@ Uitgevoerd in Chrome op 1280 px, 768 px en 375 px breed, met de testgegevens. Vu
 | 15 | Verbinden | `tulp-7305` als Maria | Gezamenlijke rekening, saldo € 4.026,30, nog te besteden € 2.390,15 | In orde |
 | 16 | Tekstgrootte | Seniorenweergave, normaal kiezen | Tekst wordt 18 px | In orde |
 | 17 | Herladen | Pagina herladen | Nog aangemeld, gegevens bewaard | In orde |
-| 18 | Kapotte opslag | `localStorage` met ongeldige tekst | Melding, testgegevens getoond | In orde |
+| 18 | Kapotte opslag | `localStorage` met ongeldige tekst, en met een fout type, een ontbrekende eigenschap of een ontbrekende lijst | Melding, testgegevens getoond | In orde |
 | 19 | Account maken, bestaand e-mailadres | E-mail van Maria | "Met dit e-mailadres bestaat al een account." | In orde |
 | 20 | Account maken | Jeanne Callens | Nieuw account met eigen zichtrekening | In orde |
 | 21 | Smartphone | 375 px breed | Eén kolom, niet horizontaal scrollen | In orde |

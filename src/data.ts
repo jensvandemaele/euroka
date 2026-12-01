@@ -109,80 +109,128 @@ function maakTestgegevens(): Gegevens {
 }
 
 // ---------- Nakijken wat uit localStorage komt (hoofdstuk 10) ----------
-
-// Is dit een object waarvan we eigenschappen mogen lezen?
-function isObject(waarde: unknown): waarde is Record<string, unknown> {
-  return typeof waarde === "object" && waarde !== null;
-}
+// Elke controle volgt les 10.4: eerst is het een object en niet null,
+// dan per eigenschap: bestaat ze ("naam" in x), en heeft ze het juiste type (typeof)?
+// De vorm "x is Gebruiker" komt uit les 10.5.
 
 function isGebruiker(x: unknown): x is Gebruiker {
-  return isObject(x) && typeof x.id === "number" && typeof x.voornaam === "string"
-    && typeof x.naam === "string" && typeof x.email === "string"
-    && typeof x.wachtwoordHash === "string" && typeof x.alarmBedrag === "number"
-    && typeof x.aangemaaktOp === "string"
-    && (x.weergave === "standaard" || x.weergave === "eenvoudig")
-    && (x.tekstgrootte === "normaal" || x.tekstgrootte === "groot" || x.tekstgrootte === "extra groot");
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "voornaam" in x && typeof x.voornaam === "string"
+    && "naam" in x && typeof x.naam === "string"
+    && "email" in x && typeof x.email === "string"
+    && "wachtwoordHash" in x && typeof x.wachtwoordHash === "string"
+    && "weergave" in x && (x.weergave === "standaard" || x.weergave === "eenvoudig")
+    && "tekstgrootte" in x && (x.tekstgrootte === "normaal" || x.tekstgrootte === "groot" || x.tekstgrootte === "extra groot")
+    && "alarmBedrag" in x && typeof x.alarmBedrag === "number"
+    && "aangemaaktOp" in x && typeof x.aangemaaktOp === "string";
 }
 
 function isRekening(x: unknown): x is Rekening {
-  return isObject(x) && typeof x.id === "number" && typeof x.naam === "string"
-    && typeof x.beginsaldo === "number" && typeof x.koppelcode === "string"
-    && typeof x.aangemaaktOp === "string";
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "naam" in x && typeof x.naam === "string"
+    && "beginsaldo" in x && typeof x.beginsaldo === "number"
+    && "koppelcode" in x && typeof x.koppelcode === "string"
+    && "aangemaaktOp" in x && typeof x.aangemaaktOp === "string";
 }
 
 function isToegang(x: unknown): x is Toegang {
-  return isObject(x) && typeof x.gebruikerId === "number" && typeof x.rekeningId === "number"
-    && typeof x.sinds === "string" && (x.rol === "eigenaar" || x.rol === "partner");
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "gebruikerId" in x && typeof x.gebruikerId === "number"
+    && "rekeningId" in x && typeof x.rekeningId === "number"
+    && "rol" in x && (x.rol === "eigenaar" || x.rol === "partner")
+    && "sinds" in x && typeof x.sinds === "string";
 }
 
 function isCategorie(x: unknown): x is Categorie {
-  return isObject(x) && typeof x.id === "number" && typeof x.naam === "string"
-    && (x.soort === "noodzaak" || x.soort === "vrije tijd");
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "naam" in x && typeof x.naam === "string"
+    && "soort" in x && (x.soort === "noodzaak" || x.soort === "vrije tijd");
 }
 
 function isVertrouwenspersoon(x: unknown): x is Vertrouwenspersoon {
-  return isObject(x) && typeof x.id === "number" && typeof x.gebruikerId === "number"
-    && typeof x.naam === "string" && typeof x.relatie === "string"
-    && typeof x.telefoon === "string" && typeof x.magMeekijken === "boolean";
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "gebruikerId" in x && typeof x.gebruikerId === "number"
+    && "naam" in x && typeof x.naam === "string"
+    && "relatie" in x && typeof x.relatie === "string"
+    && "telefoon" in x && typeof x.telefoon === "string"
+    && "magMeekijken" in x && typeof x.magMeekijken === "boolean";
 }
 
 function isInkomst(x: unknown): x is Inkomst {
-  return isObject(x) && typeof x.id === "number" && typeof x.rekeningId === "number"
-    && typeof x.omschrijving === "string" && typeof x.bedrag === "number"
-    && typeof x.datum === "string";
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "rekeningId" in x && typeof x.rekeningId === "number"
+    && "omschrijving" in x && typeof x.omschrijving === "string"
+    && "bedrag" in x && typeof x.bedrag === "number"
+    && "datum" in x && typeof x.datum === "string";
 }
 
 function isVasteKost(x: unknown): x is VasteKost {
-  return isObject(x) && typeof x.id === "number" && typeof x.rekeningId === "number"
-    && typeof x.naam === "string" && typeof x.bedrag === "number"
-    && typeof x.actief === "boolean"
-    && (x.frequentie === "maandelijks" || x.frequentie === "jaarlijks");
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "rekeningId" in x && typeof x.rekeningId === "number"
+    && "naam" in x && typeof x.naam === "string"
+    && "bedrag" in x && typeof x.bedrag === "number"
+    && "frequentie" in x && (x.frequentie === "maandelijks" || x.frequentie === "jaarlijks")
+    && "actief" in x && typeof x.actief === "boolean";
 }
 
 function isUitgave(x: unknown): x is Uitgave {
-  return isObject(x) && typeof x.id === "number" && typeof x.rekeningId === "number"
-    && typeof x.gebruikerId === "number" && typeof x.categorieId === "number"
-    && typeof x.omschrijving === "string" && typeof x.bedrag === "number"
-    && typeof x.datum === "string";
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "id" in x && typeof x.id === "number"
+    && "rekeningId" in x && typeof x.rekeningId === "number"
+    && "gebruikerId" in x && typeof x.gebruikerId === "number"
+    && "categorieId" in x && typeof x.categorieId === "number"
+    && "omschrijving" in x && typeof x.omschrijving === "string"
+    && "bedrag" in x && typeof x.bedrag === "number"
+    && "datum" in x && typeof x.datum === "string";
 }
 
 function isMaandsaldo(x: unknown): x is Maandsaldo {
-  return isObject(x) && typeof x.rekeningId === "number" && typeof x.jaar === "number"
-    && typeof x.maand === "number" && typeof x.overschot === "number";
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "rekeningId" in x && typeof x.rekeningId === "number"
+    && "jaar" in x && typeof x.jaar === "number"
+    && "maand" in x && typeof x.maand === "number"
+    && "overschot" in x && typeof x.overschot === "number";
 }
 
-// Kijkt na of alles wat we inlazen de juiste vorm heeft.
+// Kijkt na of alles wat we inlazen de juiste vorm heeft: negen lijsten,
+// en elk element van elke lijst doorstaat zijn eigen controle (les 10.6).
 function isGegevens(x: unknown): x is Gegevens {
-  return isObject(x)
-    && Array.isArray(x.gebruikers) && x.gebruikers.every(isGebruiker)
-    && Array.isArray(x.rekeningen) && x.rekeningen.every(isRekening)
-    && Array.isArray(x.toegangen) && x.toegangen.every(isToegang)
-    && Array.isArray(x.categorieen) && x.categorieen.every(isCategorie)
-    && Array.isArray(x.vertrouwenspersonen) && x.vertrouwenspersonen.every(isVertrouwenspersoon)
-    && Array.isArray(x.inkomsten) && x.inkomsten.every(isInkomst)
-    && Array.isArray(x.vasteKosten) && x.vasteKosten.every(isVasteKost)
-    && Array.isArray(x.uitgaven) && x.uitgaven.every(isUitgave)
-    && Array.isArray(x.maandsaldi) && x.maandsaldi.every(isMaandsaldo);
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "gebruikers" in x && Array.isArray(x.gebruikers) && x.gebruikers.every(isGebruiker)
+    && "rekeningen" in x && Array.isArray(x.rekeningen) && x.rekeningen.every(isRekening)
+    && "toegangen" in x && Array.isArray(x.toegangen) && x.toegangen.every(isToegang)
+    && "categorieen" in x && Array.isArray(x.categorieen) && x.categorieen.every(isCategorie)
+    && "vertrouwenspersonen" in x && Array.isArray(x.vertrouwenspersonen) && x.vertrouwenspersonen.every(isVertrouwenspersoon)
+    && "inkomsten" in x && Array.isArray(x.inkomsten) && x.inkomsten.every(isInkomst)
+    && "vasteKosten" in x && Array.isArray(x.vasteKosten) && x.vasteKosten.every(isVasteKost)
+    && "uitgaven" in x && Array.isArray(x.uitgaven) && x.uitgaven.every(isUitgave)
+    && "maandsaldi" in x && Array.isArray(x.maandsaldi) && x.maandsaldi.every(isMaandsaldo);
 }
 
 // ---------- Laden en bewaren ----------
@@ -215,9 +263,9 @@ function laadGegevens(): LaadResultaat {
 function bewaarGegevens(gegevens: Gegevens): Controle {
   try {
     localStorage.setItem(OPSLAG_SLEUTEL, JSON.stringify(gegevens));
-    return { ok: true };
+    return { soort: "ok" };
   } catch (e) {
-    return { ok: false, fout: "Bewaren is niet gelukt. Uw browser laat geen opslag toe of de opslag is vol." };
+    return { soort: "fout", reden: "Bewaren is niet gelukt. Uw browser laat geen opslag toe of de opslag is vol." };
   }
 }
 

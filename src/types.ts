@@ -97,11 +97,16 @@ interface Gegevens {
   maandsaldi: Maandsaldo[];
 }
 
-// Een fout als waarde (les 9.8): gelukt met een getal, of mislukt met een uitleg.
-type GetalResultaat = { ok: true; waarde: number } | { ok: false; fout: string };
+// Een fout als waarde (les 9.8): een Result-type met het etiket soort.
+// Gelukt met een getal, of mislukt met de reden.
+type GetalResultaat =
+  | { soort: "ok"; waarde: number }
+  | { soort: "fout"; reden: string };
 
-// Een controle zonder waarde: in orde, of niet in orde met een uitleg.
-type Controle = { ok: true } | { ok: false; fout: string };
+// Een controle zonder waarde: in orde, of niet in orde met de reden.
+type Controle =
+  | { soort: "ok" }
+  | { soort: "fout"; reden: string };
 
 // De vier delen van het cirkeldiagram, plus de inkomsten.
 interface MaandOverzicht {

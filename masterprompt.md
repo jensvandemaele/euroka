@@ -30,7 +30,7 @@ Toegelaten:
 - H5: union types, literal types (`"noodzaak" | "vrije tijd"`), `typeof`, `null` en `undefined`, `?.` en `??`, `in`, discriminated unions, `switch`, `never`, `as const`.
 - H6: `Record<string, number>`, `Object.keys`, `Object.values`, `Object.entries`, `Map`, `Set`.
 - H7 en H8: klassen mogen, maar gebruik ze niet als een functie en een `type` volstaan. Geen overerving.
-- H9: `throw`, `try`, `catch`, `finally`, een Result-type (`{ ok: true, waarde } | { ok: false, fout }`).
+- H9: `throw`, `try`, `catch`, `finally`, een Result-type zoals in les 9.8 (`{ soort: "ok"; waarde } | { soort: "fout"; reden }`).
 - H10: `JSON.parse`, `JSON.stringify`, `unknown`, eigen type guards met `is`, `asserts`, `as` (zo weinig mogelijk), `satisfies`.
 
 Verboden, zonder uitzondering:
@@ -51,7 +51,7 @@ De cursus behandelt de DOM niet, maar een frontend kan niet zonder. Gebruik alle
 - `element.addEventListener("click" | "submit" | "input", …)`, `event.preventDefault()`
 - `input.value`, `select.value`, `input.focus()`
 - `localStorage.getItem`, `localStorage.setItem`, `localStorage.removeItem`
-- `Number(…)`, `Number.isNaN(…)`, `toFixed(2)`, `Math.round`, `new Date()` alleen om de datum van vandaag te lezen
+- `Number(…)`, `Number.isNaN(…)` en `new Date()` (alleen om de datum van vandaag te lezen): die staan niet in de lessen maar zijn nodig. Afronden gebeurt met `Math.floor`, tekst vervangen met `replaceAll`, lijsten samenvoegen met spread, sorteren met `localeCompare`
 
 Versmal een element met `instanceof` (les 7.10), niet met punthaken:
 

@@ -124,8 +124,8 @@ function huidigeGebruiker() {
 function bewaarEnTeken(bevestiging) {
     const resultaat = bewaarGegevens(gegevens);
     tekenAlles();
-    if (!resultaat.ok) {
-        toonMelding(resultaat.fout, "fout");
+    if (resultaat.soort === "fout") {
+        toonMelding(resultaat.reden, "fout");
         return false;
     }
     toonMelding(bevestiging, "goed");
@@ -232,8 +232,8 @@ function maakAccount() {
         [controleerEmail(email, gegevens.gebruikers), "registreer-email"],
     ];
     for (const [controle, veld] of controles) {
-        if (!controle.ok) {
-            toonFout("fout-registreren", controle.fout);
+        if (controle.soort === "fout") {
+            toonFout("fout-registreren", controle.reden);
             focusOp(veld);
             return;
         }
@@ -327,7 +327,7 @@ function tekenOverzicht() {
         blokje.style.background = deel.kleur;
         rij.append(blokje);
         rij.append(maak("span", "min-w-0 grow basis-32", deel.naam));
-        rij.append(maak("span", "ml-auto whitespace-nowrap font-bold", `${formatteerBedrag(deel.bedrag)} (${Math.round(deel.procent)}%)`));
+        rij.append(maak("span", "ml-auto whitespace-nowrap font-bold", `${formatteerBedrag(deel.bedrag)} (${rondGeheel(deel.procent)}%)`));
         legende.append(rij);
     }
     element("overzicht-saldo").textContent = formatteerBedrag(berekenSaldo(gegevens, rekeningId));
@@ -343,7 +343,7 @@ function tekenOverzicht() {
     }
     for (const totaal of totalen) {
         // De breedte van de balk is het aandeel tegenover de grootste categorie.
-        const procent = Math.round((totaal.totaal / totalen[0].totaal) * 100);
+        const procent = rondGeheel((totaal.totaal / totalen[0].totaal) * 100);
         const blok = maak("div", "", "");
         const regel = maak("div", "flex flex-wrap justify-between gap-x-3", "");
         regel.append(maak("span", "", `${totaal.naam} (${totaal.soort})`));
@@ -360,7 +360,7 @@ function tekenOverzicht() {
     // De laatste vijf uitgaven van deze rekening.
     const laatste = gegevens.uitgaven
         .filter((u) => u.rekeningId === rekeningId)
-        .sort((a, b) => (a.datum < b.datum ? 1 : -1))
+        .sort((a, b) => b.datum.localeCompare(a.datum))
         .slice(0, 5);
     const lijst = element("laatste-uitgaven");
     lijst.replaceChildren();
@@ -413,12 +413,12 @@ function tekenUitgaven() {
     vulKeuzelijst("uitgave-categorie", categorieOpties, gekozenCategorie === "" ? "1" : gekozenCategorie);
     const filterCategorie = leesVeld("filter-categorie");
     const alleCategorieen = [["", "Alle soorten"]];
-    vulKeuzelijst("filter-categorie", alleCategorieen.concat(categorieOpties), filterCategorie);
+    vulKeuzelijst("filter-categorie", [...alleCategorieen, ...categorieOpties], filterCategorie);
     const filterMaand = leesVeld("filter-maand");
     const alleMaanden = [["", "Alle maanden"]];
     const maandOpties = maandenMetGegevens(gegevens, rekeningId, vandaag())
         .map((m) => [m, formatteerMaand(m)]);
-    vulKeuzelijst("filter-maand", alleMaanden.concat(maandOpties), filterMaand);
+    vulKeuzelijst("filter-maand", [...alleMaanden, ...maandOpties], filterMaand);
     // Zoeken en filteren.
     const zoek = leesVeld("filter-zoek").toLowerCase();
     const soort = leesVeld("filter-soort");
@@ -429,7 +429,7 @@ function tekenUitgaven() {
             && (soort === "" || (categorie !== undefined && categorie.soort === soort))
             && (filterCategorie === "" || String(u.categorieId) === filterCategorie)
             && (filterMaand === "" || maandVan(u.datum) === filterMaand);
-    }).sort((a, b) => (a.datum < b.datum ? 1 : -1));
+    }).sort((a, b) => b.datum.localeCompare(a.datum));
     const totaal = gefilterd.reduce((som, u) => som + u.bedrag, 0);
     element("uitgaven-teller").textContent =
         `${gefilterd.length} ${gefilterd.length === 1 ? "uitgave" : "uitgaven"}, samen ${formatteerBedrag(totaal)}`;
@@ -459,7 +459,7 @@ function wisselFilters() {
 function bewerkUitgave(uitgave) {
     bewerkUitgaveId = uitgave.id;
     vulVeld("uitgave-omschrijving", uitgave.omschrijving);
-    vulVeld("uitgave-bedrag", uitgave.bedrag.toFixed(2).replace(".", ","));
+    vulVeld("uitgave-bedrag", uitgave.bedrag.toFixed(2).replaceAll(".", ","));
     vulVeld("uitgave-categorie", String(uitgave.categorieId));
     vulVeld("uitgave-datum", uitgave.datum);
     element("uitgave-titel").textContent = "Uitgave wijzigen";
@@ -485,13 +485,13 @@ function verwerkUitgaveFormulier() {
     const categorieId = Number(leesVeld("uitgave-categorie"));
     const datum = leesVeld("uitgave-datum");
     const tekstControle = controleerTekst(omschrijving, "Vul in wat u kocht, bijvoorbeeld bakker.");
-    if (!tekstControle.ok) {
-        toonFout("fout-uitgave", tekstControle.fout);
+    if (tekstControle.soort === "fout") {
+        toonFout("fout-uitgave", tekstControle.reden);
         focusOp("uitgave-omschrijving");
         return;
     }
-    if (!bedrag.ok) {
-        toonFout("fout-uitgave", bedrag.fout);
+    if (bedrag.soort === "fout") {
+        toonFout("fout-uitgave", bedrag.reden);
         focusOp("uitgave-bedrag");
         return;
     }
@@ -501,8 +501,8 @@ function verwerkUitgaveFormulier() {
         return;
     }
     const datumControle = controleerDatum(datum, vandaag());
-    if (!datumControle.ok) {
-        toonFout("fout-uitgave", datumControle.fout);
+    if (datumControle.soort === "fout") {
+        toonFout("fout-uitgave", datumControle.reden);
         focusOp("uitgave-datum");
         return;
     }
@@ -565,7 +565,7 @@ function tekenInkomsten() {
     lijst.replaceChildren();
     const inkomsten = gegevens.inkomsten
         .filter((i) => i.rekeningId === rekeningId)
-        .sort((a, b) => (a.datum < b.datum ? 1 : -1));
+        .sort((a, b) => b.datum.localeCompare(a.datum));
     if (inkomsten.length === 0) {
         lijst.append(maak("p", "text-zacht", "U voerde nog geen inkomsten in."));
     }
@@ -573,7 +573,7 @@ function tekenInkomsten() {
         lijst.append(maakRij(inkomst.omschrijving, formatteerDatum(inkomst.datum), formatteerBedrag(inkomst.bedrag), () => {
             bewerkInkomstId = inkomst.id;
             vulVeld("inkomst-omschrijving", inkomst.omschrijving);
-            vulVeld("inkomst-bedrag", inkomst.bedrag.toFixed(2).replace(".", ","));
+            vulVeld("inkomst-bedrag", inkomst.bedrag.toFixed(2).replaceAll(".", ","));
             vulVeld("inkomst-datum", inkomst.datum);
             element("inkomst-titel").textContent = "Inkomst wijzigen";
             element("inkomst-bewaar").textContent = "Wijziging bewaren";
@@ -594,19 +594,19 @@ function verwerkInkomstFormulier() {
     const bedrag = leesBedrag(leesVeld("inkomst-bedrag"));
     const datum = leesVeld("inkomst-datum");
     const tekstControle = controleerTekst(omschrijving, "Vul in wat er binnenkwam, bijvoorbeeld pensioen.");
-    if (!tekstControle.ok) {
-        toonFout("fout-inkomst", tekstControle.fout);
+    if (tekstControle.soort === "fout") {
+        toonFout("fout-inkomst", tekstControle.reden);
         focusOp("inkomst-omschrijving");
         return;
     }
-    if (!bedrag.ok) {
-        toonFout("fout-inkomst", bedrag.fout);
+    if (bedrag.soort === "fout") {
+        toonFout("fout-inkomst", bedrag.reden);
         focusOp("inkomst-bedrag");
         return;
     }
     const datumControle = controleerDatum(datum, vandaag());
-    if (!datumControle.ok) {
-        toonFout("fout-inkomst", datumControle.fout);
+    if (datumControle.soort === "fout") {
+        toonFout("fout-inkomst", datumControle.reden);
         focusOp("inkomst-datum");
         return;
     }
@@ -657,7 +657,7 @@ function tekenVasteKosten() {
         lijst.append(maakRij(kost.naam, ondertitel, formatteerBedrag(bedragPerMaand(kost)), () => {
             bewerkVastId = kost.id;
             vulVeld("vast-naam", kost.naam);
-            vulVeld("vast-bedrag", kost.bedrag.toFixed(2).replace(".", ","));
+            vulVeld("vast-bedrag", kost.bedrag.toFixed(2).replaceAll(".", ","));
             vulVeld("vast-frequentie", kost.frequentie);
             vulVeld("vast-actief", kost.actief ? "ja" : "nee");
             element("vast-titel").textContent = "Vaste kost wijzigen";
@@ -679,13 +679,13 @@ function verwerkVastFormulier() {
     const bedrag = leesBedrag(leesVeld("vast-bedrag"));
     const frequentie = leesVeld("vast-frequentie");
     const tekstControle = controleerTekst(naam, "Vul in welke kost het is, bijvoorbeeld huur.");
-    if (!tekstControle.ok) {
-        toonFout("fout-vast", tekstControle.fout);
+    if (tekstControle.soort === "fout") {
+        toonFout("fout-vast", tekstControle.reden);
         focusOp("vast-naam");
         return;
     }
-    if (!bedrag.ok) {
-        toonFout("fout-vast", bedrag.fout);
+    if (bedrag.soort === "fout") {
+        toonFout("fout-vast", bedrag.reden);
         focusOp("vast-bedrag");
         return;
     }
@@ -728,7 +728,7 @@ function tekenRekening() {
     element("rekening-code").textContent = rekening.koppelcode;
     // Alleen maanden die voorbij zijn en nog niet afgesloten zijn, kan u afsluiten.
     const afTeSluiten = maandenMetGegevens(gegevens, rekening.id, vandaag())
-        .filter((m) => magAfsluiten(gegevens, rekening.id, m, vandaag()).ok);
+        .filter((m) => magAfsluiten(gegevens, rekening.id, m, vandaag()).soort === "ok");
     const opties = afTeSluiten.map((m) => [m, `${formatteerMaand(m)}: ${formatteerBedrag(berekenMaand(gegevens, rekening.id, m).nogTeBesteden)} over`]);
     if (opties.length === 0) {
         opties.push(["", "Er is geen maand om af te sluiten"]);
@@ -738,7 +738,7 @@ function tekenRekening() {
     lijst.replaceChildren();
     const saldi = gegevens.maandsaldi
         .filter((m) => m.rekeningId === rekening.id)
-        .sort((a, b) => (a.jaar * 100 + a.maand < b.jaar * 100 + b.maand ? 1 : -1));
+        .sort((a, b) => (b.jaar * 100 + b.maand) - (a.jaar * 100 + a.maand));
     if (saldi.length === 0) {
         lijst.append(maak("p", "text-zacht", "U sloot nog geen maand af."));
     }
@@ -772,8 +772,8 @@ function sluitMaandAf() {
         return;
     }
     const controle = magAfsluiten(gegevens, huidigeRekeningId, maand, vandaag());
-    if (!controle.ok) {
-        toonFout("fout-afsluiten", controle.fout);
+    if (controle.soort === "fout") {
+        toonFout("fout-afsluiten", controle.reden);
         return;
     }
     toonFout("fout-afsluiten", "");
@@ -795,8 +795,8 @@ function verbindMetRekening() {
         return;
     }
     const resultaat = zoekRekeningMetCode(gegevens, aangemeldId, leesVeld("koppel-code"));
-    if (!resultaat.ok) {
-        toonFout("fout-koppelen", resultaat.fout);
+    if (resultaat.soort === "fout") {
+        toonFout("fout-koppelen", resultaat.reden);
         focusOp("koppel-code");
         return;
     }
@@ -824,7 +824,7 @@ function tekenInstellingen() {
         return;
     }
     vulVeld("instelling-tekst", gebruiker.tekstgrootte);
-    vulVeld("instelling-alarm", gebruiker.alarmBedrag.toFixed(2).replace(".", ","));
+    vulVeld("instelling-alarm", gebruiker.alarmBedrag.toFixed(2).replaceAll(".", ","));
     const lijst = element("lijst-vertrouwen");
     lijst.replaceChildren();
     const personen = gegevens.vertrouwenspersonen.filter((v) => v.gebruikerId === gebruiker.id);
@@ -863,8 +863,8 @@ function verwerkVertrouwenFormulier() {
         [controleerTekst(telefoon, "Vul het telefoonnummer in."), "vertrouwen-telefoon"],
     ];
     for (const [controle, veld] of controles) {
-        if (!controle.ok) {
-            toonFout("fout-vertrouwen", controle.fout);
+        if (controle.soort === "fout") {
+            toonFout("fout-vertrouwen", controle.reden);
             focusOp(veld);
             return;
         }
@@ -898,8 +898,8 @@ function bewaarVoorkeuren() {
         toonFout("fout-instellingen", "Kies een grootte voor de tekst.");
         return;
     }
-    if (!alarm.ok) {
-        toonFout("fout-instellingen", alarm.fout);
+    if (alarm.soort === "fout") {
+        toonFout("fout-instellingen", alarm.reden);
         focusOp("instelling-alarm");
         return;
     }
@@ -915,11 +915,11 @@ function zetTestgegevensTerug() {
         gegevens = maakTestgegevens();
         const resultaat = bewaarGegevens(gegevens);
         meldAf();
-        if (resultaat.ok) {
+        if (resultaat.soort === "ok") {
             toonMelding("De testgegevens zijn teruggezet.", "goed");
         }
         else {
-            toonMelding(resultaat.fout, "fout");
+            toonMelding(resultaat.reden, "fout");
         }
     });
 }

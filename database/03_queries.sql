@@ -151,33 +151,23 @@ RETURNING gebruiker_id, rekening_id, rol;
 ROLLBACK;
 
 -- 15. November afsluiten: het overgebleven geld gaat naar de zichtrekening.
+-- INSERT ... SELECT (les 5.2) maakt één rij per rekening. Elke som is een
+-- subquery in de SELECT (les 7.10), zodat geen enkele som dubbel telt (les 7.13).
 BEGIN;
-WITH ink AS (
-  SELECT rekening_id, sum(bedrag) AS totaal
-  FROM inkomst
-  WHERE datum BETWEEN '2026-11-01' AND '2026-11-30'
-  GROUP BY rekening_id
-),
-vast AS (
-  SELECT rekening_id,
-    sum(CASE WHEN frequentie = 'jaarlijks' THEN bedrag / 12 ELSE bedrag END) AS totaal
-  FROM vaste_kost
-  WHERE actief = true
-  GROUP BY rekening_id
-),
-uit AS (
-  SELECT rekening_id, sum(bedrag) AS totaal
-  FROM uitgave
-  WHERE datum BETWEEN '2026-11-01' AND '2026-11-30'
-  GROUP BY rekening_id
-)
 INSERT INTO maandsaldo (rekening_id, jaar, maand, overschot)
 SELECT r.id, 2026, 11,
-  round(coalesce(ink.totaal, 0) - coalesce(vast.totaal, 0) - coalesce(uit.totaal, 0), 2)
+  round(
+    coalesce((SELECT sum(i.bedrag) FROM inkomst i
+              WHERE i.rekening_id = r.id
+                AND i.datum BETWEEN '2026-11-01' AND '2026-11-30'), 0)
+    - coalesce((SELECT sum(CASE WHEN v.frequentie = 'jaarlijks' THEN v.bedrag / 12 ELSE v.bedrag END)
+                FROM vaste_kost v
+                WHERE v.rekening_id = r.id AND v.actief = true), 0)
+    - coalesce((SELECT sum(u.bedrag) FROM uitgave u
+                WHERE u.rekening_id = r.id
+                  AND u.datum BETWEEN '2026-11-01' AND '2026-11-30'), 0)
+  , 2)
 FROM rekening r
-LEFT JOIN ink ON ink.rekening_id = r.id
-LEFT JOIN vast ON vast.rekening_id = r.id
-LEFT JOIN uit ON uit.rekening_id = r.id
 RETURNING rekening_id, jaar, maand, overschot;
 ROLLBACK;
 
