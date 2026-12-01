@@ -108,7 +108,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 |---|---|---|
 | De DOM: `document.getElementById`, `createElement`, `append`, `replaceChildren`, `textContent`, `classList`, `setAttribute`, `removeAttribute`, `style`, `addEventListener`, `preventDefault`, `value`, `focus` | de pagina lezen, tekenen en op klikken reageren | alleen in `src/ui.ts` |
 | `localStorage.getItem`, `setItem`, `removeItem` | gegevens bewaren zonder backend | alleen in `src/data.ts` |
-| `Number(tekst)` en `Number.isNaN` | van wat de gebruiker intikt een getal maken | `leesBedrag` in `src/logica.ts`, en bij het lezen van keuzelijsten |
+| `Number(tekst)` en `Number.isNaN` | van een tekst een getal maken: een ingetikt bedrag, een nummer uit een keuzelijst, de dag en maand uit een datum | `src/logica.ts`, `src/ui.ts` en één keer in `src/data.ts` |
 | `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
 
 Er is geen `import`, `export`, `async`, `await`, `Promise`, `fetch`, `setTimeout`, eigen generic, `enum`, `any` of bibliotheek gebruikt.
