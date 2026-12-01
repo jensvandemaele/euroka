@@ -210,33 +210,37 @@
           </div>
         </form>
 
-        <div class="kaart">
-          <h2 class="kop-klein">Zoeken en filteren</h2>
-          <div class="mt-4">
-            <label class="label" for="filter-zoek">Zoek op omschrijving</label>
-            <input class="veld" type="search" id="filter-zoek" placeholder="Bijvoorbeeld: supermarkt">
+        <div>
+          <!-- Compact zoeken: één zoekveld, de filters klappen open met een knop -->
+          <div class="kaart">
+            <label class="label" for="filter-zoek">Zoek in uw uitgaven</label>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <input class="veld grow" type="search" id="filter-zoek" placeholder="Bijvoorbeeld: supermarkt">
+              <button type="button" class="knop-tweede shrink-0" id="knop-filters" aria-expanded="false" aria-controls="filter-paneel">Filters tonen</button>
+            </div>
+            <div id="filter-paneel" class="mt-4 hidden grid-cols-1 gap-4">
+              <div>
+                <label class="label" for="filter-soort">Noodzaak of vrije tijd</label>
+                <select class="veld" id="filter-soort">
+                  <option value="">Alles</option>
+                  <option value="noodzaak">Alleen noodzaken</option>
+                  <option value="vrije tijd">Alleen vrije tijd</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="filter-categorie">Soort uitgave</label>
+                <select class="veld" id="filter-categorie"></select>
+              </div>
+              <div>
+                <label class="label" for="filter-maand">Maand</label>
+                <select class="veld" id="filter-maand"></select>
+              </div>
+            </div>
           </div>
-          <div class="mt-4">
-            <label class="label" for="filter-soort">Noodzaak of vrije tijd</label>
-            <select class="veld" id="filter-soort">
-              <option value="">Alles</option>
-              <option value="noodzaak">Alleen noodzaken</option>
-              <option value="vrije tijd">Alleen vrije tijd</option>
-            </select>
-          </div>
-          <div class="mt-4">
-            <label class="label" for="filter-categorie">Soort uitgave</label>
-            <select class="veld" id="filter-categorie"></select>
-          </div>
-          <div class="mt-4">
-            <label class="label" for="filter-maand">Maand</label>
-            <select class="veld" id="filter-maand"></select>
-          </div>
+          <h2 class="kop-klein mt-6" id="uitgaven-teller">Uw uitgaven</h2>
+          <div id="lijst-uitgaven" class="mt-4 flex flex-col gap-3"></div>
         </div>
       </div>
-
-      <h2 class="kop-klein mt-8" id="uitgaven-teller">Uw uitgaven</h2>
-      <div id="lijst-uitgaven" class="mt-4 flex flex-col gap-3"></div>
 
       <h2 class="kop mt-12">Vaste kosten</h2>
       <p class="mt-2 max-w-2xl text-zacht">Wat u elke maand of elk jaar vast betaalt, zoals huur, energie of een verzekering.</p>

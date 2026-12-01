@@ -499,6 +499,17 @@ function tekenUitgaven(): void {
   }
 }
 
+// Klapt de filters open of dicht. De knop zegt altijd wat een klik doet.
+function wisselFilters(): void {
+  const paneel = element("filter-paneel");
+  const wasDicht = paneel.classList.contains("hidden");
+  paneel.classList.toggle("hidden", !wasDicht);
+  paneel.classList.toggle("grid", wasDicht);
+  const knop = element("knop-filters");
+  knop.textContent = wasDicht ? "Filters verbergen" : "Filters tonen";
+  knop.setAttribute("aria-expanded", wasDicht ? "true" : "false");
+}
+
 // Zet een bestaande uitgave in het formulier om ze te wijzigen.
 function bewerkUitgave(uitgave: Uitgave): void {
   bewerkUitgaveId = uitgave.id;
@@ -1065,6 +1076,7 @@ function koppelAlles(): void {
 
   bijKlik("knop-afmelden", meldAf);
   bijKlik("knop-weergave", wisselWeergave);
+  bijKlik("knop-filters", wisselFilters);
   bijKlik("knop-terugzetten", zetTestgegevensTerug);
   bijKlik("uitgave-annuleer", leegUitgaveFormulier);
   bijKlik("inkomst-annuleer", leegInkomstFormulier);
