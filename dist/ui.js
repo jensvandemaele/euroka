@@ -640,7 +640,9 @@ function tekenVasteKosten() {
     lijst.replaceChildren();
     const kosten = gegevens.vasteKosten.filter((k) => k.rekeningId === rekeningId);
     const perMaand = kosten.filter((k) => k.actief).reduce((som, k) => som + bedragPerMaand(k), 0);
-    element("vast-totaal").textContent = `Samen betaalt u elke maand ${formatteerBedrag(perMaand)} aan vaste kosten.`;
+    const actief = kosten.filter((k) => k.actief).length;
+    element("vast-totaal").textContent =
+        `${actief} ${actief === 1 ? "vaste kost" : "vaste kosten"}, samen ${formatteerBedrag(perMaand)} per maand`;
     if (kosten.length === 0) {
         lijst.append(maak("p", "text-zacht", "U voerde nog geen vaste kosten in."));
     }

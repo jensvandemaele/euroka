@@ -45,10 +45,10 @@
 
     <!-- ===================== Scherm 1: aanmelden en account maken ===================== -->
     <section id="scherm-aanmelden" class="verschijn">
-      <img src="img/euroka-logo.png" alt="" width="397" height="520" class="mb-6 h-48 w-auto">
+      <img src="img/euroka-logo.png" alt="" width="397" height="520" class="mx-auto mb-6 h-48 w-auto">
       <h1 class="kop">Zie in één cirkel hoe u rondkomt.</h1>
-      <p class="mt-4 max-w-2xl text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het u groot en duidelijk, zonder koppeling met uw bank.</p>
-      <p class="mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een demo voor een schoolopdracht.</strong> Aanmelden is gesimuleerd. Gebruik het e-mailadres <strong>maria.declercq@voorbeeld.be</strong> of <strong>roger.vanhoutte@voorbeeld.be</strong> met het testwachtwoord <strong>demo1234</strong>. Vul hier nooit een echt wachtwoord in.</p>
+      <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het u groot en duidelijk, zonder koppeling met uw bank.</p>
+      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een demo voor een schoolopdracht.</strong> Aanmelden is gesimuleerd. Gebruik het e-mailadres <strong>maria.declercq@voorbeeld.be</strong> of <strong>roger.vanhoutte@voorbeeld.be</strong> met het testwachtwoord <strong>demo1234</strong>. Vul hier nooit een echt wachtwoord in.</p>
 
       <div class="mt-8 grid gap-6 md:grid-cols-2">
         <form id="formulier-aanmelden" class="kaart" novalidate>
@@ -88,12 +88,10 @@
 
     <!-- ===================== Scherm 2: overzicht ===================== -->
     <section id="scherm-overzicht" class="verschijn hidden">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 class="kop" id="overzicht-titel">Uw maand</h1>
-        <div>
-          <label class="label" for="kies-maand">Maand</label>
-          <select id="kies-maand" class="veld"></select>
-        </div>
+      <h1 class="kop" id="overzicht-titel">Uw maand</h1>
+      <div class="mx-auto mt-4 max-w-xs text-center">
+        <label class="label" for="kies-maand">Maand</label>
+        <select id="kies-maand" class="veld"></select>
       </div>
 
       <div class="kaart mt-6">
@@ -184,104 +182,100 @@
     <!-- ===================== Scherm 4 en 5: uitgaven en vaste kosten ===================== -->
     <section id="scherm-uitgaven" class="verschijn hidden">
       <h1 class="kop">Uitgaven en vaste kosten</h1>
-      <div class="mt-6 grid gap-6 md:grid-cols-2">
-        <form id="formulier-uitgave" class="kaart" novalidate>
-          <h2 class="kop-klein" id="uitgave-titel">Nieuwe uitgave</h2>
-          <div class="mt-4">
-            <label class="label" for="uitgave-omschrijving">Wat kocht u?</label>
-            <input class="veld" type="text" id="uitgave-omschrijving" placeholder="Bijvoorbeeld: bakker">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="uitgave-bedrag">Bedrag in euro</label>
-            <input class="veld" type="text" inputmode="decimal" id="uitgave-bedrag" placeholder="Bijvoorbeeld: 12,50">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="uitgave-categorie">Soort uitgave</label>
-            <select class="veld" id="uitgave-categorie"></select>
-          </div>
-          <div class="mt-4">
-            <label class="label" for="uitgave-datum">Datum</label>
-            <input class="veld" type="date" id="uitgave-datum">
-          </div>
-          <p id="fout-uitgave" class="foutregel hidden" role="alert"></p>
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-            <button type="submit" class="knop grow" id="uitgave-bewaar">Uitgave bewaren</button>
-            <button type="button" class="knop-tweede hidden" id="uitgave-annuleer">Annuleren</button>
-          </div>
-        </form>
 
-        <div>
-          <!-- Compact zoeken: één zoekveld, de filters klappen open met een knop -->
-          <div class="kaart">
-            <label class="label" for="filter-zoek">Zoek in uw uitgaven</label>
-            <div class="flex flex-col gap-3 sm:flex-row">
-              <input class="veld grow" type="search" id="filter-zoek" placeholder="Bijvoorbeeld: supermarkt">
-              <button type="button" class="knop-tweede shrink-0" id="knop-filters" aria-expanded="false" aria-controls="filter-paneel">Filters tonen</button>
-            </div>
-            <div id="filter-paneel" class="mt-4 hidden grid-cols-1 gap-4">
-              <div>
-                <label class="label" for="filter-soort">Noodzaak of vrije tijd</label>
-                <select class="veld" id="filter-soort">
-                  <option value="">Alles</option>
-                  <option value="noodzaak">Alleen noodzaken</option>
-                  <option value="vrije tijd">Alleen vrije tijd</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="filter-categorie">Soort uitgave</label>
-                <select class="veld" id="filter-categorie"></select>
-              </div>
-              <div>
-                <label class="label" for="filter-maand">Maand</label>
-                <select class="veld" id="filter-maand"></select>
-              </div>
-            </div>
+      <!-- Bovenaan: compact zoeken, de filters klappen open met een knop -->
+      <div class="kaart mt-6">
+        <label class="label" for="filter-zoek">Zoek in uw uitgaven</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input class="veld grow" type="search" id="filter-zoek" placeholder="Bijvoorbeeld: supermarkt">
+          <button type="button" class="knop-tweede shrink-0" id="knop-filters" aria-expanded="false" aria-controls="filter-paneel">Filters tonen</button>
+        </div>
+        <div id="filter-paneel" class="mt-4 hidden grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label class="label" for="filter-soort">Noodzaak of vrije tijd</label>
+            <select class="veld" id="filter-soort">
+              <option value="">Alles</option>
+              <option value="noodzaak">Alleen noodzaken</option>
+              <option value="vrije tijd">Alleen vrije tijd</option>
+            </select>
           </div>
-          <h2 class="kop-klein mt-6" id="uitgaven-teller">Uw uitgaven</h2>
-          <div id="lijst-uitgaven" class="mt-4 flex flex-col gap-3"></div>
+          <div>
+            <label class="label" for="filter-categorie">Soort uitgave</label>
+            <select class="veld" id="filter-categorie"></select>
+          </div>
+          <div>
+            <label class="label" for="filter-maand">Maand</label>
+            <select class="veld" id="filter-maand"></select>
+          </div>
         </div>
       </div>
 
-      <h2 class="kop mt-12">Vaste kosten</h2>
-      <p class="mt-2 max-w-2xl text-zacht">Wat u elke maand of elk jaar vast betaalt, zoals huur, energie of een verzekering.</p>
+      <!-- Links de uitgaven, rechts de vaste kosten: elk met formulier, totaal en lijst -->
       <div class="mt-6 grid gap-6 md:grid-cols-2">
-        <form id="formulier-vast" class="kaart" novalidate>
-          <h2 class="kop-klein" id="vast-titel">Nieuwe vaste kost</h2>
-          <div class="mt-4">
-            <label class="label" for="vast-naam">Welke kost?</label>
-            <input class="veld" type="text" id="vast-naam" placeholder="Bijvoorbeeld: huur">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="vast-bedrag">Bedrag in euro</label>
-            <input class="veld" type="text" inputmode="decimal" id="vast-bedrag" placeholder="Bijvoorbeeld: 620">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="vast-frequentie">Hoe vaak betaalt u dit?</label>
-            <select class="veld" id="vast-frequentie">
-              <option value="maandelijks">Elke maand</option>
-              <option value="jaarlijks">Eén keer per jaar</option>
-            </select>
-          </div>
-          <div class="mt-4">
-            <label class="label" for="vast-actief">Betaalt u dit nog?</label>
-            <select class="veld" id="vast-actief">
-              <option value="ja">Ja</option>
-              <option value="nee">Nee, gestopt</option>
-            </select>
-          </div>
-          <p id="fout-vast" class="foutregel hidden" role="alert"></p>
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-            <button type="submit" class="knop grow" id="vast-bewaar">Vaste kost bewaren</button>
-            <button type="button" class="knop-tweede hidden" id="vast-annuleer">Annuleren</button>
-          </div>
-        </form>
         <div>
-          <p class="font-bold" id="vast-totaal"></p>
+          <form id="formulier-uitgave" class="kaart" novalidate>
+            <h2 class="kop-klein" id="uitgave-titel">Nieuwe uitgave</h2>
+            <div class="mt-4">
+              <label class="label" for="uitgave-omschrijving">Wat kocht u?</label>
+              <input class="veld" type="text" id="uitgave-omschrijving" placeholder="Bijvoorbeeld: bakker">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-bedrag">Bedrag in euro</label>
+              <input class="veld" type="text" inputmode="decimal" id="uitgave-bedrag" placeholder="Bijvoorbeeld: 12,50">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-categorie">Soort uitgave</label>
+              <select class="veld" id="uitgave-categorie"></select>
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-datum">Datum</label>
+              <input class="veld" type="date" id="uitgave-datum">
+            </div>
+            <p id="fout-uitgave" class="foutregel hidden" role="alert"></p>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button type="submit" class="knop grow" id="uitgave-bewaar">Uitgave bewaren</button>
+              <button type="button" class="knop-tweede hidden" id="uitgave-annuleer">Annuleren</button>
+            </div>
+          </form>
+          <h2 class="kop-klein mt-6" id="uitgaven-teller">Uw uitgaven</h2>
+          <div id="lijst-uitgaven" class="mt-4 flex flex-col gap-3"></div>
+        </div>
+        <div>
+          <form id="formulier-vast" class="kaart" novalidate>
+            <h2 class="kop-klein" id="vast-titel">Nieuwe vaste kost</h2>
+            <div class="mt-4">
+              <label class="label" for="vast-naam">Welke kost?</label>
+              <input class="veld" type="text" id="vast-naam" placeholder="Bijvoorbeeld: huur">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-bedrag">Bedrag in euro</label>
+              <input class="veld" type="text" inputmode="decimal" id="vast-bedrag" placeholder="Bijvoorbeeld: 620">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-frequentie">Hoe vaak betaalt u dit?</label>
+              <select class="veld" id="vast-frequentie">
+                <option value="maandelijks">Elke maand</option>
+                <option value="jaarlijks">Eén keer per jaar</option>
+              </select>
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-actief">Betaalt u dit nog?</label>
+              <select class="veld" id="vast-actief">
+                <option value="ja">Ja</option>
+                <option value="nee">Nee, gestopt</option>
+              </select>
+            </div>
+            <p id="fout-vast" class="foutregel hidden" role="alert"></p>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button type="submit" class="knop grow" id="vast-bewaar">Vaste kost bewaren</button>
+              <button type="button" class="knop-tweede hidden" id="vast-annuleer">Annuleren</button>
+            </div>
+          </form>
+          <h2 class="kop-klein mt-6" id="vast-totaal">Uw vaste kosten</h2>
           <div id="lijst-vast" class="mt-4 flex flex-col gap-3"></div>
         </div>
       </div>
     </section>
-
 
     <!-- ===================== Scherm 6 en 7: zichtrekening en samen beheren ===================== -->
     <section id="scherm-rekening" class="verschijn hidden">

@@ -52,7 +52,8 @@ body {
 }
 
 @layer components {
-  .kop { @apply font-kop text-3xl leading-tight tracking-wide text-papier sm:text-5xl; }
+  /* Een paginatitel staat altijd apart bovenaan, in het midden. */
+  .kop { @apply text-center font-kop text-3xl leading-tight tracking-wide text-papier sm:text-5xl; }
   /* Het grote bedrag groeit mee met het scherm, tussen 2,2 en 4,5 keer de tekstgrootte. */
   .groot-getal { @apply font-kop leading-tight tracking-wide; font-size: clamp(2.2rem, 13vw, 4.5rem); }
   .kop-klein { @apply font-kop text-2xl tracking-wide text-papier; }
@@ -66,7 +67,8 @@ body {
   .navknop-actief { @apply border-amber bg-amber text-nacht; }
   .foutregel { @apply mt-2 font-bold text-fout; }
   .rij { @apply flex flex-col gap-3 rounded-xl border border-rand p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between; }
-  .rij > div:first-child { @apply min-w-40; }
+  /* De tekst krijgt de volle breedte; het bedrag en de knoppen staan eronder. */
+  .rij > div:first-child { @apply min-w-40 basis-full; }
   .verschijn { animation: verschijn 300ms ease-out; }
   .balk { @apply h-3 rounded-full bg-rand; }
   .balk-vulling { @apply h-3 rounded-full; }
