@@ -27,6 +27,19 @@ html.eenvoudig { font-size: 18px; }
 html.eenvoudig.tekst-groot { font-size: 20px; }
 html.eenvoudig.tekst-extra { font-size: 24px; }
 
+/* Op een smalle telefoon blijft de seniorenweergave groot, maar ze mag
+   niet breder worden dan het scherm. */
+@media (max-width: 480px) {
+  html.eenvoudig.tekst-groot { font-size: 19px; }
+  html.eenvoudig.tekst-extra { font-size: 21px; }
+}
+
+/* Lange woorden en bedragen breken af in plaats van uit het scherm te lopen. */
+body { overflow-wrap: anywhere; }
+
+/* Een vak in een raster of een rij mag smaller worden dan zijn inhoud. */
+.grid > *, .flex > * { min-width: 0; }
+
 /* Wat alleen in één van de twee weergaven te zien is. */
 html.eenvoudig .alleen-standaard { display: none; }
 html:not(.eenvoudig) .alleen-eenvoudig { display: none; }
@@ -39,15 +52,17 @@ body {
 }
 
 @layer components {
-  .kop { @apply font-kop text-4xl leading-tight tracking-wide text-papier sm:text-5xl; }
+  .kop { @apply font-kop text-3xl leading-tight tracking-wide text-papier sm:text-5xl; }
+  /* Het grote bedrag groeit mee met het scherm, tussen 2,2 en 4,5 keer de tekstgrootte. */
+  .groot-getal { @apply font-kop leading-tight tracking-wide; font-size: clamp(2.2rem, 13vw, 4.5rem); }
   .kop-klein { @apply font-kop text-2xl tracking-wide text-papier; }
-  .kaart { @apply rounded-2xl border border-rand bg-kaart p-5 sm:p-6; }
+  .kaart { @apply min-w-0 rounded-2xl border border-rand bg-kaart p-4 sm:p-6; }
   .label { @apply mb-1 block font-bold text-papier; }
   .veld { @apply block min-h-12 w-full rounded-xl border-2 border-rand bg-nacht px-4 py-2 text-papier; }
   .knop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-amber px-5 py-2 font-bold text-nacht transition duration-200 hover:brightness-110; }
   .knop-tweede { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-papier px-5 py-2 font-bold text-papier transition duration-200 hover:bg-papier hover:text-nacht; }
   .knop-gevaar { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-fout px-5 py-2 font-bold text-fout transition duration-200 hover:bg-fout hover:text-nacht; }
-  .navknop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-rand px-3 py-2 text-center font-bold text-papier transition duration-200 hover:border-amber; }
+  .navknop { hyphens: auto; overflow-wrap: normal; @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-rand px-2 py-2 text-center font-bold text-papier transition duration-200 hover:border-amber; }
   .navknop-actief { @apply border-amber bg-amber text-nacht; }
   .foutregel { @apply mt-2 font-bold text-fout; }
   .rij { @apply flex flex-col gap-3 rounded-xl border border-rand p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between; }

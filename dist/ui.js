@@ -321,12 +321,13 @@ function tekenOverzicht() {
     const legende = element("legende");
     legende.replaceChildren();
     for (const deel of delen) {
-        const rij = maak("li", "flex items-center gap-3", "");
+        // Op een smal scherm mag het bedrag onder de naam komen (flex-wrap).
+        const rij = maak("li", "flex flex-wrap items-center gap-x-3 gap-y-1", "");
         const blokje = maak("span", "h-6 w-6 shrink-0 rounded-md", "");
         blokje.style.background = deel.kleur;
         rij.append(blokje);
-        rij.append(maak("span", "grow", deel.naam));
-        rij.append(maak("span", "text-right font-bold", `${formatteerBedrag(deel.bedrag)} (${Math.round(deel.procent)}%)`));
+        rij.append(maak("span", "min-w-0 grow basis-32", deel.naam));
+        rij.append(maak("span", "ml-auto whitespace-nowrap font-bold", `${formatteerBedrag(deel.bedrag)} (${Math.round(deel.procent)}%)`));
         legende.append(rij);
     }
     element("overzicht-saldo").textContent = formatteerBedrag(berekenSaldo(gegevens, rekeningId));
@@ -344,9 +345,9 @@ function tekenOverzicht() {
         // De breedte van de balk is het aandeel tegenover de grootste categorie.
         const procent = Math.round((totaal.totaal / totalen[0].totaal) * 100);
         const blok = maak("div", "", "");
-        const regel = maak("div", "flex justify-between gap-3", "");
+        const regel = maak("div", "flex flex-wrap justify-between gap-x-3", "");
         regel.append(maak("span", "", `${totaal.naam} (${totaal.soort})`));
-        regel.append(maak("span", "shrink-0 font-bold", formatteerBedrag(totaal.totaal)));
+        regel.append(maak("span", "ml-auto shrink-0 font-bold", formatteerBedrag(totaal.totaal)));
         const balk = maak("div", "balk mt-1", "");
         const vulling = maak("div", "balk-vulling", "");
         vulling.style.width = `${procent}%`;
@@ -367,9 +368,9 @@ function tekenOverzicht() {
         lijst.append(maak("p", "text-zacht", "U voerde nog geen uitgaven in."));
     }
     for (const uitgave of laatste) {
-        const rij = maak("div", "flex justify-between gap-3 border-b border-rand pb-2", "");
+        const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
         rij.append(maak("span", "", `${formatteerDatum(uitgave.datum)}: ${uitgave.omschrijving}`));
-        rij.append(maak("span", "shrink-0 font-bold", formatteerBedrag(uitgave.bedrag)));
+        rij.append(maak("span", "ml-auto shrink-0 font-bold", formatteerBedrag(uitgave.bedrag)));
         lijst.append(rij);
     }
 }
@@ -384,7 +385,7 @@ function maakRij(titel, ondertitel, bedrag, bijWijzig, bijVerwijder) {
     if (bedrag !== "") {
         rij.append(maak("p", "shrink-0 text-xl font-bold", bedrag));
     }
-    const knoppen = maak("div", "flex shrink-0 gap-2", "");
+    const knoppen = maak("div", "flex flex-wrap gap-2", "");
     knoppen.append(maakKnop("Wijzigen", "knop-tweede", bijWijzig));
     knoppen.append(maakKnop("Verwijderen", "knop-gevaar", bijVerwijder));
     rij.append(knoppen);
@@ -730,9 +731,9 @@ function tekenRekening() {
         lijst.append(maak("p", "text-zacht", "U sloot nog geen maand af."));
     }
     for (const saldo of saldi) {
-        const rij = maak("div", "flex justify-between gap-3 border-b border-rand pb-2", "");
+        const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
         rij.append(maak("span", "", formatteerMaand(`${saldo.jaar}-${tweeCijfers(saldo.maand)}`)));
-        rij.append(maak("span", "font-bold", formatteerBedrag(saldo.overschot)));
+        rij.append(maak("span", "ml-auto font-bold", formatteerBedrag(saldo.overschot)));
         lijst.append(rij);
     }
     const toegangLijst = element("lijst-toegang");
@@ -740,9 +741,9 @@ function tekenRekening() {
     for (const toegang of gegevens.toegangen.filter((t) => t.rekeningId === rekening.id)) {
         const persoon = gegevens.gebruikers.find((g) => g.id === toegang.gebruikerId);
         if (persoon !== undefined) {
-            const rij = maak("div", "flex justify-between gap-3 border-b border-rand pb-2", "");
+            const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
             rij.append(maak("span", "", `${persoon.voornaam} ${persoon.naam}`));
-            rij.append(maak("span", "font-bold", `${toegang.rol}, sinds ${formatteerDatum(toegang.sinds)}`));
+            rij.append(maak("span", "ml-auto font-bold", `${toegang.rol}, sinds ${formatteerDatum(toegang.sinds)}`));
             toegangLijst.append(rij);
         }
     }

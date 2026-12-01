@@ -98,7 +98,7 @@
 
       <div class="kaart mt-6">
         <p class="text-zacht" id="overzicht-zin">U kan deze maand nog besteden</p>
-        <p class="font-kop text-6xl tracking-wide text-over sm:text-7xl" id="overzicht-bedrag">€ 0,00</p>
+        <p class="groot-getal text-over" id="overzicht-bedrag">€ 0,00</p>
         <p id="overzicht-tekort" class="foutregel hidden" role="alert"></p>
       </div>
 
@@ -122,8 +122,8 @@
         <div class="kaart">
           <h2 class="kop-klein">Waar gaat uw geld naartoe?</h2>
           <div class="mt-5 flex justify-center">
-            <div id="cirkel" class="relative h-56 w-56 rounded-full" role="img" aria-label="Cirkeldiagram van uw maand">
-              <div class="absolute inset-10 flex items-center justify-center rounded-full bg-kaart text-center">
+            <div id="cirkel" class="relative aspect-square w-full max-w-56 rounded-full" role="img" aria-label="Cirkeldiagram van uw maand">
+              <div class="absolute inset-[18%] flex items-center justify-center rounded-full bg-kaart text-center">
                 <p><span class="block text-sm text-zacht">Binnengekomen</span><span class="block font-bold" id="cirkel-midden">€ 0,00</span></p>
               </div>
             </div>
@@ -286,7 +286,7 @@
         <div class="flex flex-col gap-6">
           <div class="kaart">
             <p class="text-zacht" id="rekening-naam"></p>
-            <p class="font-kop text-6xl tracking-wide text-over" id="rekening-saldo">€ 0,00</p>
+            <p class="groot-getal text-over" id="rekening-saldo">€ 0,00</p>
             <p class="mt-2 text-zacht">Dit is uw beginsaldo plus wat overbleef in elke afgesloten maand.</p>
           </div>
           <form id="formulier-afsluiten" class="kaart" novalidate>
